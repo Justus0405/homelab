@@ -9,6 +9,6 @@ services:
     volumes:
       - ../../storage/audiobookshelf/config:/config
       - ../../storage/audiobookshelf/cache:/metadata
-      - /hdd-1-4tb/audiobookshelf/audiobooks:/audiobooks
+      - /pool/audiobookshelf/audiobooks:/audiobooks
     environment:
       - TZ=Europe/Berlin

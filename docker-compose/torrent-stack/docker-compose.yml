@@ -60,7 +60,8 @@ services:
     # No packets can bypass the VPN because all interfaces (except the VPN tunnel) are firewalled by Gluetun.
     volumes:
       - ../../storage/torrent-stack/transmission/config:/config
-      - /hdd-1-4tb/downloads:/downloads
+      - ../../storage/torrent-stack/transmission/data:/data
+      - /pool/downloads:/downloads
     depends_on:
       - gluetun
     environment:
@@ -103,9 +104,9 @@ services:
     network_mode: "service:gluetun"
     volumes:
       - ../../storage/torrent-stack/radarr/config:/config
-      - /hdd-1-4tb/downloads:/downloads
-      - /hdd-1-4tb/jellyfin/media/movies_german:/movies
-      - /hdd-1-4tb/jellyfin/media/anime_movies_german:/animes
+      - /pool/downloads:/downloads
+      - /pool/jellyfin/media/movies_german:/movies
+      - /pool/jellyfin/media/anime_movies_german:/animes
     depends_on:
       - gluetun
     environment:
@@ -120,9 +121,9 @@ services:
     network_mode: "service:gluetun"
     volumes:
       - ../../storage/torrent-stack/sonarr/config:/config
-      - /hdd-1-4tb/downloads:/downloads
-      - /hdd-1-4tb/jellyfin/media/shows_german:/tv
-      - /hdd-1-4tb/jellyfin/media/anime_shows_german:/anime
+      - /pool/downloads:/downloads
+      - /pool/jellyfin/media/shows_german:/tv
+      - /pool/jellyfin/media/anime_shows_german:/anime
     depends_on:
       - gluetun
     environment:
@@ -156,7 +157,7 @@ services:
     network_mode: "service:gluetun"
     volumes:
       - ../../storage/torrent-stack/sabnzbd/config:/config
-      - /hdd-1-4tb/downloads:/downloads
+      - /pool/downloads:/downloads
     environment:
       - PUID=1000
       - PGID=1000

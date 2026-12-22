@@ -15,11 +15,11 @@
 ## Folder Layout
 
 ```shell
-mkdir -p /hdd-1-4tb/downloads/{torrents/{incomplete,movies,tv},usenet/{incomplete,movies,tv}}
+mkdir -p /pool/downloads/{torrents/{incomplete,movies,tv},usenet/{incomplete,movies,tv}}
 ```
 
 ```
-/hdd-1-4tb/
+/pool/
 ├── downloads/
 │   ├── torrents/
 │   │   ├── incomplete/
@@ -41,12 +41,12 @@ mkdir -p /hdd-1-4tb/downloads/{torrents/{incomplete,movies,tv},usenet/{incomplet
 
 | Host path                                       | Container path | Used by                               |
 | ----------------------------------------------- | -------------- | ------------------------------------- |
-| `/hdd-1-4tb/downloads`                          | `/downloads`   | Transmission, SABnzbd, Radarr, Sonarr |
-| `/hdd-1-4tb/jellyfin/media/movies_german`       | `/movies`      | Radarr                                |
-| `/hdd-1-4tb/jellyfin/media/anime_movies_german` | `/animes`      | Radarr                                |
-| `/hdd-1-4tb/jellyfin/media/shows_german`        | `/tv`          | Sonarr                                |
-| `/hdd-1-4tb/jellyfin/media/anime_shows_german`  | `/anime`       | Sonarr                                |
-| `/hdd-1-4tb/jellyfin/media`                     | `/media`       | Jellyfin                              |
+| `/pool/downloads`                          | `/downloads`   | Transmission, SABnzbd, Radarr, Sonarr |
+| `/pool/jellyfin/media/movies_german`       | `/movies`      | Radarr                                |
+| `/pool/jellyfin/media/anime_movies_german` | `/animes`      | Radarr                                |
+| `/pool/jellyfin/media/shows_german`        | `/tv`          | Sonarr                                |
+| `/pool/jellyfin/media/anime_shows_german`  | `/anime`       | Sonarr                                |
+| `/pool/jellyfin/media`                     | `/media`       | Jellyfin                              |
 
 Jellyfin reads the library at `/media/movies_german`, `/media/anime_movies_german`, `/media/shows_german` and `/media/anime_shows_german`, the \*arrs write to the same folders as `/movies` and `/tv`.
 
@@ -99,17 +99,17 @@ All published on Gluetun. Moving a port to an app container breaks it while it s
 
 Check Radarr/Sonarr -> Activity -> Queue. The orange icon shows the reason, including the exact path it searched.
 
-1. Path mismatch: SABnzbd reports its completed folder as `/config/Downloads/complete` while Radarr sees that folder as `/downloads`. SABnzbd must use `/downloads/usenet` and Radarr must mount `/hdd-1-4tb/downloads` at `/downloads`.
-2. Transmission's downloads not mounted into Radarr/Sonarr. Both need `/hdd-1-4tb/downloads:/downloads`.
+1. Path mismatch: SABnzbd reports its completed folder as `/config/Downloads/complete` while Radarr sees that folder as `/downloads`. SABnzbd must use `/downloads/usenet` and Radarr must mount `/pool/downloads` at `/downloads`.
+2. Transmission's downloads not mounted into Radarr/Sonarr. Both need `/pool/downloads:/downloads`.
 3. Category mismatch between the download client and the \*arr. `movies`/`tv` must match on both sides.
 4. Retry stuck items: Queue -> circular arrow per item, or Wanted -> Manual Import pointed at `/downloads/usenet/movies` or `/downloads/torrents/movies`.
 5. Only if the paths genuinely cannot match, add Settings -> Download Clients -> Remote Path Mapping. Prefer fixing the mounts, Remote Path Mapping hides the problem.
 
 ## Fix: Permission Denied On Import
 
-1. `sudo chown -R 1000:1000 /hdd-1-4tb/downloads /hdd-1-4tb/jellyfin/media`
-2. `ls -ld /hdd-1-4tb/downloads /hdd-1-4tb/jellyfin/media/movies_german` should show `1000 1000`.
-3. `df -T /hdd-1-4tb` should be ext4/xfs/btrfs. NTFS and exFAT have no hardlinks and fake ownership.
+1. `sudo chown -R 1000:1000 /pool/downloads /pool/jellyfin/media`
+2. `ls -ld /pool/downloads /pool/jellyfin/media/movies_german` should show `1000 1000`.
+3. `df -T /pool` should be ext4/xfs/btrfs. NTFS and exFAT have no hardlinks and fake ownership.
 
 ## Fix: Imported Files Don't Show Up In Jellyfin
 
@@ -122,11 +122,11 @@ Check Radarr/Sonarr -> Activity -> Queue. The orange icon shows the reason, incl
 
 ```bash
 # imports are hardlinks, not copies (inode numbers must match)
-ls -li /hdd-1-4tb/downloads/torrents/movies/*/
-ls -li "/hdd-1-4tb/jellyfin/media/movies_german/Big Buck Bunny (2008)/"
+ls -li /pool/downloads/torrents/movies/*/
+ls -li "/pool/jellyfin/media/movies_german/Big Buck Bunny (2008)/"
 
 # library did not double in size
-du -sh /hdd-1-4tb/downloads /hdd-1-4tb/jellyfin/media
+du -sh /pool/downloads /pool/jellyfin/media
 
 # tunnel check
 docker exec -it transmission curl ifconfig.me
