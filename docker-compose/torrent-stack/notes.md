@@ -39,8 +39,8 @@ mkdir -p /pool/downloads/{torrents/{incomplete,movies,tv},usenet/{incomplete,mov
 
 ## Mount Map
 
-| Host path                                       | Container path | Used by                               |
-| ----------------------------------------------- | -------------- | ------------------------------------- |
+| Host path                                  | Container path | Used by                               |
+| ------------------------------------------ | -------------- | ------------------------------------- |
 | `/pool/downloads`                          | `/downloads`   | Transmission, SABnzbd, Radarr, Sonarr |
 | `/pool/jellyfin/media/movies_german`       | `/movies`      | Radarr                                |
 | `/pool/jellyfin/media/anime_movies_german` | `/animes`      | Radarr                                |
