@@ -13,6 +13,7 @@ config/
 data/
 other/
 logs/
+auth/
 
 # MakeMKV Output
 output/
